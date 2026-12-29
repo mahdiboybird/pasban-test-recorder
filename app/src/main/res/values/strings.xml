@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pasban Test Recorder</string>
+    
+    <!-- Common -->
+    <string name="recording">ضبط</string>
+    <string name="playback">پخش</string>
+    <string name="files">فایل‌ها</string>
+    <string name="settings">تنظیمات</string>
+    
+    <!-- Recording -->
+    <string name="start_recording">شروع ضبط</string>
+    <string name="stop_recording">توقف ضبط</string>
+    <string name="recording_in_progress">در حال ضبط...</string>
+    <string name="ready_to_record">آماده ضبط</string>
+    <string name="enter_filename">نام فایل (اختیاری)</string>
+    <string name="filename_placeholder">خالی بگذارید تا خودکار ساخته شود</string>
+    
+    <!-- Playback -->
+    <string name="start_playback">شروع پخش خودکار</string>
+    <string name="stop_playback">توقف پخش</string>
+    <string name="playback_in_progress">در حال پخش خودکار...</string>
+    <string name="ready_to_play">آماده پخش</string>
+    <string name="select_file">انتخاب فایل:</string>
+    <string name="interval_minutes">فاصله زمانی (دقیقه):</string>
+    <string name="no_recordings">هیچ فایل ضبط‌شده‌ای وجود ندارد</string>
+    
+    <!-- Permissions -->
+    <string name="permission_required">مجوزهای موقعیت لازم است</string>
+    <string name="permission_message">برای ضبط موقعیت، باید مجوزهای دسترسی به موقعیت را بدهید.</string>
+    
+    <!-- Mock Location Setup -->
+    <string name="mock_location_title">فعال‌سازی Mock Location</string>
+    <string name="mock_location_steps">
+        1. به Settings → About Phone بروید\n
+        2. ۷ بار روی Build Number ضربه بزنید\n
+        3. به Settings → System → Developer Options بروید\n
+        4. گزینه "Select mock location app" را پیدا کنید\n
+        5. Pasban Test Recorder را انتخاب کنید
+    </string>
+    
+    <!-- Notifications -->
+    <string name="service_channel_name">سرویس ضبط و پخش</string>
+    <string name="service_channel_description">نمایش وضعیت سرویس پس‌زمینه</string>
+</resources>
