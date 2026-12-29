@@ -82,8 +82,12 @@ class MainActivity : ComponentActivity() {
             isBound = true
             
             // مشاهده وضعیت سرویس
-            service?.status?.collect { status ->
-                serviceStatus = status.mode
+            service?.let { svc ->
+                kotlinx.coroutines.MainScope().launch {
+                    svc.status.collect { status ->
+                        serviceStatus = status.mode
+                    }
+                }
             }
         }
         
@@ -348,7 +352,7 @@ fun RecordingTab(
                 Button(
                     onClick = { onStopRecording() },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = Button.defaults.colors.copy(
+                    colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD32F2F)
                     )
                 ) {
@@ -520,7 +524,7 @@ fun PlaybackTab(
                 Button(
                     onClick = { onStopPlayback() },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = Button.defaults.colors.copy(
+                    colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD32F2F)
                     )
                 ) {

@@ -1,5 +1,6 @@
 package com.mahdiboybird.pasbantestrecorder.service
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -40,9 +41,45 @@ class RecorderService : Service() {
         const val CHANNEL_ID = "recorder_service_channel"
         const val NOTIFICATION_ID = 1001
         
+        const val ACTION_START_RECORDING = "com.mahdiboybird.pasbantestrecorder.START_RECORDING"
+        const val ACTION_STOP_RECORDING = "com.mahdiboybird.pasbantestrecorder.STOP_RECORDING"
+        const val ACTION_START_PLAYBACK = "com.mahdiboybird.pasbantestrecorder.START_PLAYBACK"
+        const val ACTION_STOP_PLAYBACK = "com.mahdiboybird.pasbantestrecorder.STOP_PLAYBACK"
+        
         private var instance: RecorderService? = null
         
         fun isRunning(): Boolean = instance != null
+        
+        fun startRecording(context: Context, filename: String? = null) {
+            Intent(context, RecorderService::class.java).apply {
+                action = ACTION_START_RECORDING
+                putExtra("filename", filename)
+                context.startForegroundService(this)
+            }
+        }
+        
+        fun stopRecording(context: Context) {
+            Intent(context, RecorderService::class.java).apply {
+                action = ACTION_STOP_RECORDING
+                context.startForegroundService(this)
+            }
+        }
+        
+        fun startPlayback(context: Context, filePath: String, intervalMinutes: Int = 50) {
+            Intent(context, RecorderService::class.java).apply {
+                action = ACTION_START_PLAYBACK
+                putExtra("filePath", filePath)
+                putExtra("intervalMinutes", intervalMinutes)
+                context.startForegroundService(this)
+            }
+        }
+        
+        fun stopPlayback(context: Context) {
+            Intent(context, RecorderService::class.java).apply {
+                action = ACTION_STOP_PLAYBACK
+                context.startForegroundService(this)
+            }
+        }
     }
     
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -102,7 +139,7 @@ class RecorderService : Service() {
     
     // ==================== RECORDING MODE ====================
     
-    @androidx.annotation.OptIn(androidx.annotation.ExperimentalUnsignedTypes::class)
+    @SuppressLint("NewApi")
     private fun startRecording(filename: String?) {
         if (_status.value.mode == AppMode.RECORDING) return
         
@@ -331,45 +368,5 @@ class RecorderService : Service() {
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .build()
-    }
-    
-    // ==================== ACTIONS ====================
-    
-    companion object {
-        const val ACTION_START_RECORDING = "com.mahdiboybird.pasbantestrecorder.START_RECORDING"
-        const val ACTION_STOP_RECORDING = "com.mahdiboybird.pasbantestrecorder.STOP_RECORDING"
-        const val ACTION_START_PLAYBACK = "com.mahdiboybird.pasbantestrecorder.START_PLAYBACK"
-        const val ACTION_STOP_PLAYBACK = "com.mahdiboybird.pasbantestrecorder.STOP_PLAYBACK"
-        
-        fun startRecording(context: Context, filename: String? = null) {
-            Intent(context, RecorderService::class.java).apply {
-                action = ACTION_START_RECORDING
-                putExtra("filename", filename)
-                context.startForegroundService(this)
-            }
-        }
-        
-        fun stopRecording(context: Context) {
-            Intent(context, RecorderService::class.java).apply {
-                action = ACTION_STOP_RECORDING
-                context.startForegroundService(this)
-            }
-        }
-        
-        fun startPlayback(context: Context, filePath: String, intervalMinutes: Int = 50) {
-            Intent(context, RecorderService::class.java).apply {
-                action = ACTION_START_PLAYBACK
-                putExtra("filePath", filePath)
-                putExtra("intervalMinutes", intervalMinutes)
-                context.startForegroundService(this)
-            }
-        }
-        
-        fun stopPlayback(context: Context) {
-            Intent(context, RecorderService::class.java).apply {
-                action = ACTION_STOP_PLAYBACK
-                context.startForegroundService(this)
-            }
-        }
     }
 }

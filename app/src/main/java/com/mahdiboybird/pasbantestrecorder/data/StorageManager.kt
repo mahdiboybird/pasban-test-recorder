@@ -11,6 +11,7 @@ import com.google.gson.JsonSerializer
 import com.mahdiboybird.pasbantestrecorder.model.CheckpointRecord
 import com.mahdiboybird.pasbantestrecorder.model.LocationData
 import java.io.File
+import java.io.FileNotFoundException
 import java.lang.reflect.Type
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -56,7 +57,7 @@ class StorageManager(private val context: Context) {
      * لیست تمام فایل‌های ضبط‌شده
      */
     fun listRecordings(): List<FileRecordInfo> {
-        val files = recordingsDir.listFiles { f -> f.extension == "json" } ?: emptyList()
+        val files = recordingsDir.listFiles { f -> f.extension == "json" } ?: emptyArray()
         return files.map { file ->
             FileRecordInfo(
                 name = file.name,
