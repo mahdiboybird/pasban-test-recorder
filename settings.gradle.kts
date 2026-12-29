@@ -1,4 +1,3 @@
-# Project-level Gradle file for Pasban Test Recorder
 pluginManagement {
     repositories {
         google()
