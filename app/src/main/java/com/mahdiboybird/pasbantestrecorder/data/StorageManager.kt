@@ -71,29 +71,28 @@ class StorageManager(private val context: Context) {
     /**
      * ذخیرهٔ یک رکورد جدید به فایل (حالت append)
      */
-    suspend fun appendRecord(filename: String, record: CheckpointRecord): Result<Unit> = 
-        suspendCoroutine { continuation ->
-            try {
-                val file = File(recordingsDir, filename)
-                
-                // اگر فایل وجود ندارد، آرایه خالی ایجاد کن
-                val existingRecords = if (file.exists()) {
-                    readRecords(file.absolutePath).getOrNull() ?: emptyList()
-                } else {
-                    emptyList()
-                }
-                
-                // اضافه کردن رکورد جدید
-                val updatedRecords = existingRecords + record
-                
-                // نوشتن به فایل
-                file.writeText(gson.toJson(updatedRecords))
-                
-                continuation.resume(Result.success(Unit))
-            } catch (e: Exception) {
-                continuation.resume(Result.failure(e))
+    suspend fun appendRecord(filename: String, record: CheckpointRecord): Result<Unit> {
+        return try {
+            val file = File(recordingsDir, filename)
+            
+            // اگر فایل وجود دارد، رکوردهای موجود را بخوان
+            val existingRecords = if (file.exists()) {
+                readRecords(file.absolutePath).getOrNull() ?: emptyList()
+            } else {
+                emptyList()
             }
+            
+            // اضافه کردن رکورد جدید
+            val updatedRecords = existingRecords + record
+            
+            // نوشتن به فایل
+            file.writeText(gson.toJson(updatedRecords))
+            
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
+    }
     
     /**
      * خواندن تمام رکوردها از فایل

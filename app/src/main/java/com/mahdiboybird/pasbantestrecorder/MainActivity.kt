@@ -25,13 +25,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -67,6 +67,8 @@ import com.mahdiboybird.pasbantestrecorder.data.FileRecordInfo
 import com.mahdiboybird.pasbantestrecorder.data.StorageManager
 import com.mahdiboybird.pasbantestrecorder.model.AppMode
 import com.mahdiboybird.pasbantestrecorder.service.RecorderService
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 
 class MainActivity : ComponentActivity() {
@@ -83,7 +85,7 @@ class MainActivity : ComponentActivity() {
             
             // مشاهده وضعیت سرویس
             service?.let { svc ->
-                kotlinx.coroutines.MainScope().launch {
+                MainScope().launch {
                     svc.status.collect { status ->
                         serviceStatus = status.mode
                     }
