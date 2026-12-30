@@ -21,10 +21,14 @@ import kotlin.coroutines.suspendCoroutine
 /**
  * مدیریت دریافت و ست کردن موقعیت جغرافیایی
  */
-class LocationManager(private val context: Context) {
+class LocationManager(context: Context) {
+    
+    // از applicationContext استفاده می‌کنیم تا حتی اگر context سرویس/اکتیویتی
+    // در لحظه ساخت کامل attach نشده باشد، مشکلی پیش نیاید
+    private val appContext: Context = context.applicationContext ?: context
     
     private val fusedLocationClient: FusedLocationProviderClient = 
-        LocationServices.getFusedLocationProviderClient(context)
+        LocationServices.getFusedLocationProviderClient(appContext)
     
     /**
      * دریافت لوکیشن فعلی (یک‌بار)
@@ -158,7 +162,7 @@ class LocationManager(private val context: Context) {
      */
     fun hasLocationPermission(): Boolean {
         return android.Manifest.permission.ACCESS_FINE_LOCATION.let { perm ->
-            context.checkPermission(
+            appContext.checkPermission(
                 perm,
                 android.os.Process.myPid(),
                 android.os.Process.myUid()

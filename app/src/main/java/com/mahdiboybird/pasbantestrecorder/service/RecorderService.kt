@@ -83,8 +83,12 @@ class RecorderService : Service() {
     }
     
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val locationManager = LocationManager(this)
-    private val storageManager = StorageManager(this)
+    
+    // نکته حیاتی: این‌ها باید lazy باشند!
+    // اگر در constructor مقداردهی شوند، Context سرویس هنوز attach نشده
+    // و getFusedLocationProviderClient باعث NPE می‌شود
+    private val locationManager by lazy { LocationManager(applicationContext) }
+    private val storageManager by lazy { StorageManager(applicationContext) }
     
     // State برای وضعیت سرویس
     private val _status = MutableStateFlow(
