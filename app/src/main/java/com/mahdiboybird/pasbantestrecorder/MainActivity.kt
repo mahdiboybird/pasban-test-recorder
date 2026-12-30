@@ -228,7 +228,7 @@ fun MainScreen(
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Settings, contentDescription = "تنظیمات") },
                     label = { Text("تنظیمات") },
-                    selected = selectedTab = 3,
+                    selected = selectedTab == 3,
                     onClick = { selectedTab = 3 }
                 )
             }
