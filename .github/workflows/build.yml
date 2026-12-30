@@ -3,8 +3,11 @@ name: Build APK
 on:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -35,10 +38,23 @@ jobs:
           name: pasban-test-recorder-debug
           path: app/build/outputs/apk/debug/app-debug.apk
       
-      - name: Create Release (on tag)
+      - name: Create/Update Release with APK
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: app/build/outputs/apk/debug/app-debug.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: Pasban Test Recorder ${{ github.ref_name }}
+          body: |
+            ## Pasban Test Recorder ${{ github.ref_name }}
+            
+            نسخه آماده تست. فایل APK پایین قابل دانلود است.
+            
+            ### نصب
+            1. نسخه قبلی را حذف کن
+            2. APK را نصب کن
+            3. اپ را باز کن و مجوز Location (Allow all the time) بده
+            4. Developer Options → Select mock location app → Pasban Test Recorder
+            5. خوشحال باش 🙂
+          draft: false
+          prerelease: false
+          generate_release_notes: true
