@@ -21,8 +21,13 @@
     <!-- Boot receiver (optional, for auto-start) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     
-    <!-- Mock location - implicit, no permission needed in manifest -->
-    <!-- User must enable in Developer Options -->
+    <!-- Mock Location: ACSES_MOCK_LOCATION must be declared in manifest
+         for the app to appear in Developer Options → "Select mock location app".
+         At runtime it's an AppOps permission (not granted via dialog), but
+         declaring it here is REQUIRED for the app to be selectable. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_MOCK_LOCATION"
+        tools:ignore="MockLocation" />
 
     <application
         android:allowBackup="true"
