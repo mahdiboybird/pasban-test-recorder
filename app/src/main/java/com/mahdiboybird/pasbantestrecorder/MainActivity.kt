@@ -102,7 +102,11 @@ class MainActivity : ComponentActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        // بررسی نتیجه درخواست مجوزها
+        // اگر foreground location گرفته شد، حالا background رو بگیر
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        if (fineGranted) {
+            requestBackgroundLocation()
+        }
     }
     
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -150,22 +154,40 @@ class MainActivity : ComponentActivity() {
     
     @OptIn(ExperimentalPermissionsApi::class)
     private fun requestPermissions() {
-        val permissions = mutableListOf(
+        // مرحله ۱: درخواست مجوزهای foreground (بدون background!)
+        val foregroundPermissions = mutableListOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_BACKGROUND_LOCATION,
             Manifest.permission.POST_NOTIFICATIONS
         )
         
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.FOREGROUND_SERVICE)
-        }
-        
-        val permissionsToRequest = permissions.filter {
+        val toRequest = foregroundPermissions.filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
         
-        if (permissionsToRequest.isNotEmpty()) {
-            permissionLauncher.launch(permissionsToRequest.toTypedArray())
+        if (toRequest.isNotEmpty()) {
+            permissionLauncher.launch(toRequest.toTypedArray())
+        } else {
+            // اگر foreground گرفته شده، حالا background رو جداگانه بگیر
+            requestBackgroundLocation()
+        }
+    }
+    
+    /**
+     * درخواست مجوز Background Location به صورت جداگانه
+     * Android 11+ اجازه نمی‌دهد همراه با foreground در یک درخواست باشد
+     */
+    private fun requestBackgroundLocation() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                // باید جداگانه درخواست شود
+                permissionLauncher.launch(
+                    arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                )
+            }
         }
     }
 }
@@ -185,7 +207,6 @@ fun MainScreen(
     val permissionsState = rememberMultiplePermissionsState(
         listOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_BACKGROUND_LOCATION,
             Manifest.permission.POST_NOTIFICATIONS
         )
     )
